@@ -1,22 +1,28 @@
-name: Publish to ComfyUI Registry
-
+name: Publish to Comfy registry
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+      - master
     paths:
       - "pyproject.toml"
 
-jobs:
-  publish:
-    name: Publish Custom Node to Comfy Registry
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+permissions:
+  issues: write
 
-      - name: Publish Custom Node
-        uses: Comfy-Org/publish-node-action@main
+jobs:
+  publish-node:
+    name: Publish Custom Node to registry
+    runs-on: ubuntu-latest
+    if: ${{ github.repository_owner == 'azhagurajpandians' }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
         with:
-          personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN || secrets.COMFY_REGISTRY_TOKEN || secrets.COMFYUI_TOKEN || secrets.COMFY_TOKEN }}
+          submodules: true
+      - name: Publish Custom Node
+        uses: Comfy-Org/publish-node-action@v1
+        with:
+          ## Add your own personal access token to your Github Repository secrets and reference it here.
+          personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
